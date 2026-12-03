@@ -1,0 +1,41 @@
+.map,
+.placeholder {
+  width: 100%;
+  height: clamp(300px, 48vw, 440px);
+  border: 1px solid #ffffff24;
+  border-radius: 15px;
+  background: #20384a;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.map {
+  isolation: isolate;
+  z-index: 0;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  color: #dcecff;
+}
+
+.description,
+.hint {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.hint { margin-top: 12px; }
+
+.selection {
+  padding: 8px 12px;
+  border: 1px solid #78c9ff40;
+  border-radius: 10px;
+  background: #78c9ff12;
+  overflow-wrap: anywhere;
+}
+
+.warning { color: #ffd693; font-size: 14px; }
+
+.map :global(.leaflet-control-attribution a) { color: #075985; }
