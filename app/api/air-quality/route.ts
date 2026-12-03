@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { parseCoordinates } from '../../../lib/locations';
+import type { NextRequest } from 'next/server';
+import { weatherEndpoint } from '../../../lib/server/gateway';
+import { weatherParams } from '../../../lib/server/request-params';
 import { getAirQuality } from '../../../lib/server/open-meteo';
-
-export async function GET(request: NextRequest) {
-  const params = request.nextUrl.searchParams;
-  const coords = parseCoordinates(params.get('lat'), params.get('lon'));
-  if (!coords) return NextResponse.json({error: 'Invalid coordinates'}, {status: 400});
-  try { return NextResponse.json(await getAirQuality(coords)); }
-  catch { return NextResponse.json({error: 'Air quality data unavailable'}, {status: 502}); }
+export const dynamic = 'force-dynamic';
+export function GET(request: NextRequest) {
+    return weatherEndpoint(request, 'air-quality', () => {
+        const { coords, key } = weatherParams(request.nextUrl.searchParams);
+        return { key, ttl: 900, load: () => getAirQuality(coords) };
+    });
 }

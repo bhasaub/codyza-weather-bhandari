@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {validHistoryDate,chartPoints,weatherTheme,placeKey} from '../lib/analytics.ts';
+import {parseCsv} from '../scripts/parse-csv.mjs';
+test('history dates validate calendar dates and reject future or invalid inputs',()=>{for(const date of ['2024-02-30','2023-02-29','2030-01-01','1939-01-01','bad','2026-11-30'])assert.equal(validHistoryDate(date,'2026-11-30'),false);assert.equal(validHistoryDate('2024-02-29','2026-11-30'),true);});
+test('chart breaks on missing values instead of fabricating readings',()=>{assert.deepEqual(chartPoints([0,10,null,5],300,100),['0.00,100.00 100.00,0.00','300.00,50.00']);assert.deepEqual(chartPoints([null,NaN],300,100),[]);});
+test('flat chart uses center line',()=>assert.deepEqual(chartPoints([5,5],300,100),['0.00,50.00 300.00,50.00']));
+test('weather backgrounds use real condition and day/night codes',()=>{assert.equal(weatherTheme(0,0),'night');assert.equal(weatherTheme(71,1),'snow');assert.equal(weatherTheme(95,0),'storm');assert.equal(weatherTheme(null,0),'neutral');assert.equal(weatherTheme(63,1),'rain');});
+test('coordinate keys are stable',()=>assert.equal(placeKey({latitude:1.234567,longitude:-2.345678}),'1.2346,-2.3457'));
+test('CSV parser handles quoted commas and escaped quotes',()=>assert.deepEqual(parseCsv('name,code\r\n"Airport, ""North""",ABC\r\n'),[['name','code'],['Airport, "North"','ABC']]));
+test('CSV parser rejects unmatched quotes',()=>assert.throws(()=>parseCsv('"bad')));

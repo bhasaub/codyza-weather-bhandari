@@ -1,14 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { parseCoordinates } from '../../../lib/locations';
+import type { NextRequest } from 'next/server';
+import { weatherEndpoint } from '../../../lib/server/gateway';
+import { weatherParams } from '../../../lib/server/request-params';
 import { getWeather } from '../../../lib/server/open-meteo';
-
-export async function GET(request: NextRequest) {
-  const params = request.nextUrl.searchParams;
-  const coords = parseCoordinates(params.get('lat'), params.get('lon'));
-  const unit = params.get('unit') ?? 'metric';
-  if (!coords || (unit !== 'metric' && unit !== 'imperial')) {
-    return NextResponse.json({error: 'Invalid coordinates or unit'}, {status: 400});
-  }
-  try { return NextResponse.json(await getWeather(coords, unit)); }
-  catch { return NextResponse.json({error: 'Weather provider unavailable. Try again shortly.'}, {status: 502}); }
+export const dynamic = 'force-dynamic';
+export function GET(request: NextRequest) {
+    return weatherEndpoint(request, 'weather', () => {
+        const { coords, unit, key } = weatherParams(request.nextUrl.searchParams);
+        return { key, ttl: 300, load: () => getWeather(coords, unit) };
+    });
 }
