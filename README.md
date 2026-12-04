@@ -37,3 +37,9 @@ Open http://localhost:3000. Copy `.env.example` to `.env.local` and configure Su
 
 ## Important release limitations
 Free services have quotas and non-commercial restrictions; confirm eligibility. NWS alerts cover the US; optional external alerts provider requires appropriate coverage/plan. In-app notification checks only run on the open account dashboard. Supabase SMTP must be configured for public email workflows. This code update is not a completed live deployment; execute the checks in `docs/TESTING.md` before submission. Never publish private keys or test account passwords in this repository.
+
+## Live Demo
+
+https://codyza-weather-bhandari.vercel.app
+
+Developed by Bhandari | Powered by Codyza
